@@ -38,6 +38,9 @@ Template:
   bearer tokens as program arguments.
 - Grafana and Loki now receive their data directory from systemd. This solves a race condition where
   mounting their data directory through ZFS would give the wrong ownership.
+- Immich backup restore no longer declares the restore done before Immich has restarted into
+  maintenance mode, which made the subsequent backup deletion fail while the server was shutting
+  down.
 
 ## Other Changes
 
