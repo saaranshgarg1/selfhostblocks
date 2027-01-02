@@ -607,6 +607,12 @@ in
 
             interval=2
             success=true
+            # The regular server answers the status endpoint with
+            # active=false and action=end until it restarts into maintenance
+            # mode. Only accept that answer once the restart was observed,
+            # either because the server answered with an active maintenance
+            # action or because it was unreachable while restarting.
+            seenRestart=false
 
             while true; do
                 if response="$( \
@@ -620,10 +626,17 @@ in
                         break
                     fi
 
-                    if echo "$response" | jq -e '.active == false and .action == "end"' >/dev/null; then
+                    if echo "$response" | jq -e '.active == true' >/dev/null; then
+                        seenRestart=true
+                    fi
+
+                    if [ "$seenRestart" = true ] \
+                       && echo "$response" | jq -e '.active == false and .action == "end"' >/dev/null; then
                         echo "Database restore completed successfully."
                         break
                     fi
+                else
+                    seenRestart=true
                 fi
 
                 sleep "$interval"
